@@ -1,105 +1,117 @@
 # RoleTag Auto Generator (ComfyUI-RoleTagAutoGenerator)
 
-A ComfyUI character-tag auto generator by mawen. Select Category -> Work -> Character to auto-build Chinese positive prompts, with CN/EN switching, random characters & variations, identity lock, style presets, and separate Person/Outfit dropdowns for free costume swapping.
+> English | [中文文档](README.md)
 
-> English docs | [中文文档](README.md)
+A ComfyUI character-tag auto generator node: pick **Category -> Work -> Character** and it builds a ready-to-use positive prompt. Ships with 300+ female characters from games/anime/manga, CN/EN switching, random characters & camera variations, identity lock, style presets, and separate **Person + Outfit** dropdowns for free costume swapping.
 
 ## Features
 
-- Outputs **Chinese positive prompts only**; no negative prompts are generated.
-- Follows Z-Image's natural-language style — no traditional weight tags or "8K / masterpiece" quality meta-tags.
-- Three prompt densities: **concise / standard / detailed** (standard is the default).
-- **92 structured fields** across 8 modules — Canvas, Person, Hair, Clothing, Pose & Action, Scene, Photography, and Visual. Each field can be set to "Follow preset", "Random", "Disabled", or a specific value; dependent fields collapse according to the current mode.
-- Person is split into atomic fields (age, ethnicity, face shape, contour, eye shape, iris color, eyelid, skin tone, skin texture, makeup, and body shape); makeup supports two mutually exclusive branches: overall preset vs. per-item customization.
-- Capture medium is independent of subject and ships 12 digital, phone, film, and instant-photography media.
-- Photo themes use a two-level structure: **12 theme categories × 120 specific themes**.
-- Hair is split into color, length, texture, style, bangs, and headwear, plus optional hair-tone and dye-pattern fields; random generation prefers 37 compatible hair structures.
-- Clothing is split into a structure field plus 20 sub-fields covering dresses, jumpsuits, tops, bottoms, colors, materials, patterns, fit, legwear, shoes, and accessories; mutually exclusive structure branches, with colors and materials scoped to specific garments.
-- Pose & action covers 10 dimensions (moment, base pose, body direction, weight, shoulders, hands, legs, head, gaze, expression); random picks from 21 complete action chains.
-- Scene covers category, location, time, weather, foreground, background, environment detail, surface material, and spatial depth; 12 space categories filter 86 unique locations; random picks from 61 complete scene compositions; indoor scenes automatically omit weather.
-- Photography covers 7 fields (shot size, composition, focal length, distance, angle, depth of field, focus); random picks from 22 complete camera setups.
-- Visual covers 12 fields (key light, direction, quality, target, shadow, palette, temperature, contrast, capture style, texture, highlight, grain); random draws from 21 lighting plans and 21 visual profiles.
-- Random results are **seed-controlled and reproducible**; manually locked values always take priority.
-- Camera setups are filtered by aspect ratio, theme category, and seated/standing pose to avoid conflicting lens, distance, shot-size, and focus combinations.
-- Outputs recommended **width and height** for setting the latent size.
-- Frontend provides a "🎲 Generate random combination" button.
-- A "current editing module" switcher shows one module at a time without changing any field values.
-- **No third-party Python dependencies, no model loading, no VRAM usage.**
+- **3-level selection**: Category (Game/Anime/Manga) -> Work -> Character, auto-combining `work name + character name + traits + outfit + scene`.
+- **343 built-in characters**: popular female characters from games, anime and manga, including Overwatch idol skins, KOF classic females, Disney women, classic Chinese TV characters, etc.
+- **CN/EN switching**: category/work/character names stay Chinese, other tags auto-translate to English (6,192-entry translation table).
+- **3 densities**: Lite / Standard / Detailed.
+- **Random mode**: picks a character by seed; the same character also gets camera/lighting/time/weather variations by seed.
+- **Person + Outfit dropdowns**: each can be set to "unused"; cross-character costume swap supported (character A's face + character B's outfit).
+- **Identity lock weight**: applies weight to work/character/trait tags to stop the model distorting the face.
+- **Random de-duplication**: random mode excludes the last N generated characters.
+- **Style presets**: Anime Illustration / Japanese Anime / Game Concept Art / 3D Render / Realistic / Thick Paint, appended at the end.
+- **Custom character data**: paste JSON to add your own characters.
+- **Hot-reload**: editing the character DB or translation table takes effect on the next execution without restarting ComfyUI.
+- **Aspect-ratio output**: returns recommended width/height (2:3, 3:4, 1:1, 3:2, 16:9).
 
-## Built-in Presets
+## Inputs
 
-- Japanese forest-summer soft-light portrait (日系森系夏日柔光写真)
-- Japanese café warm-tone close-up portrait (日系咖啡馆暖调近景人像)
-- Nighttime indoor luxury hard-flash fashion portrait (夜间室内轻奢硬闪时尚写真)
-- Urban workplace light-luxury seated portrait (都市职场轻奢坐姿写真)
-- Custom combination (自定义组合)
-
-The four presets come from real-world portrait prompts, decomposed into editable person, styling, action, environment, lighting, composition, and imaging fields.
-
-## Installation
-
-### Git
-
-In ComfyUI's `custom_nodes` directory:
-
-```bash
-git clone https://github.com/VividMuse-AGI/ComfyUI-Z-Image-Prompt-Builder.git
-```
-
-Restart ComfyUI and force-refresh the browser. The node is under:
-
-```text
-VividMuse → Z-Image → Z-Image 中文提示词生成器
-```
-
-### Manual
-
-Copy the whole project folder into:
-
-```text
-ComfyUI/custom_nodes/ComfyUI-Z-Image-Prompt-Builder
-```
-
-Then restart ComfyUI. The project has no extra dependencies, so no `pip install` is needed.
-
-## Quick Start
-
-1. Add the "Z-Image 中文提示词生成器" node.
-2. Pick a portrait preset and a prompt density.
-3. Leave fields as "Follow preset", or set specific values anywhere.
-4. Set fields you want varied to "Random", then set a random scope and seed.
-5. Alternatively click the "🎲 Generate random combination" button at the bottom.
-6. Use "Current editing module" to edit one category at a time; switching modules only changes the display and preserves every field value. Use "Enable current module only" to change enabled state, "Clear structured modules" to keep free text, or "Clear all" to wipe both.
-7. Connect "中文提示词" (Chinese prompt) to a text-encoding node.
-8. Connect "推荐宽度" (recommended width) and "推荐高度" (recommended height) to compatible latent width/height inputs, or type the same values manually.
-
-## Prompt Density
-
-- **Concise (精简)** — subject, core appearance, main action, scene anchor, and key camera info.
-- **Standard (标准)** — common clothing, action, scene, key light, and lens intent, omitting repeated controls like camera distance and precise subject ratio.
-- **Detailed (详细)** — all field details, expanded with exact shooting distance and full photography description.
-
-Density controls the information level, not an official token limit.
-
-## Random Scopes
-
-- **Local tweak (局部微调)** — keeps the main person, clothing, scene, and composition; only varies action chains and visual details (color, contrast, texture, highlight, grain).
-- **Same-theme reshoot (同主题重拍)** — keeps aspect ratio, theme, age stage, and ethnicity; varies the remaining fields.
-- **Cross-style mix (跨风格混搭)** — all fields enter the global pool for the widest combinations.
+| Input | Type | Description |
+| --- | --- | --- |
+| Category | combo | Game / Anime / Manga |
+| Work | combo | works under the category (full DB) |
+| Person | combo | all characters; select "unused" to output only the outfit part |
+| Outfit | combo | follow person (default) / unused / any character·costume (swap) |
+| Density | combo | Lite / Standard / Detailed |
+| Random Mode | bool | random character by seed when on |
+| Language | combo | Chinese / English |
+| Seed | int | random seed |
+| Custom Data | string | custom character JSON (optional) |
+| Identity Lock | float | 0=off; suggested 1.1~1.3 |
+| Style Preset | combo | none / anime illustration / japanese anime / game concept art / 3D render / realistic / thick paint |
+| Exclude Recent | int | exclude last N random characters; 0=off |
+| Free Prompt | string | extra content appended at the end (optional) |
 
 ## Outputs
 
-| Output | Type | Purpose |
+| Output | Type | Use |
 | --- | --- | --- |
-| 中文提示词 | `STRING` | Connect to a Z-Image text-encoding node |
-| 推荐宽度 | `INT` | Set the latent width |
-| 推荐高度 | `INT` | Set the latent height |
+| Prompt | `STRING` | connect to CLIP Text Encode |
+| Recommended Width | `INT` | latent width |
+| Recommended Height | `INT` | latent height |
+| Selected Character | `STRING` | category / work / character used |
+
+## Person + Outfit (costume swap)
+
+| Person | Outfit | Output |
+| --- | --- | --- |
+| a character | follow person (default) | full character + outfit |
+| a character | unused | person only (work/character/hair/eyes...) |
+| unused | a character·costume | that outfit only |
+| a character | another character·costume | swap: character A's look + character B's outfit |
+
+Scene follows the outfit part: if Outfit is "unused", the scene is omitted too.
+
+## Custom character data format
+
+Paste JSON into the "Custom Data" field:
+
+```json
+{
+  "Game": {
+    "My Work": {
+      "My Character": {
+        "traits": ["long silver hair", "red eyes"],
+        "outfit": ["black gown", "gold jewelry"],
+        "scene": ["castle", "night"],
+        "ratio": "2:3"
+      }
+    }
+  }
+}
+```
+
+Optional `suits`: `{"suit name": ["outfit tags", ...]}` defines multiple costumes that show up in the Outfit dropdown.
+
+## Install
+
+### Git
+
+```bash
+git clone https://github.com/wenfeima/ComfyUI-RoleTagAutoGenerator.git
+```
+
+into `ComfyUI/custom_nodes/`, then restart ComfyUI. The node is under the **Character/TagBuilder** category, named **RoleTag Auto Generator**.
+
+### Manual
+
+Copy the whole folder to `ComfyUI/custom_nodes/ComfyUI-RoleTagAutoGenerator` and restart ComfyUI. No third-party dependencies, no `pip install`.
+
+## Data files
+
+| File | Description |
+| --- | --- |
+| `custom_characters.json` | character DB (343 characters) |
+| `tag_translate.json` | CN/EN translation table (6,192 entries, hot-reloadable) |
+| `phrase_library/` | random variation pools (camera/lighting/time/weather...) |
+| `web/js/theme_filter.js` | front-end script |
 
 ## Compatibility
 
-- Development target: ComfyUI 0.31.1+
-- Known test environment: Aki (秋叶) bundle, PyTorch 2.9.1+cu130
-- The node only handles strings and integers, so it is unaffected by CUDA, GPU, or model-version differences.
+- Target: ComfyUI 0.31.1+
+- Processes strings and ints only; loads no models, uses no VRAM
+- Python 3.10+
+
+## Version
+
+- Version: `1.0.0`
+- GitHub: [wenfeima/ComfyUI-RoleTagAutoGenerator](https://github.com/wenfeima/ComfyUI-RoleTagAutoGenerator)
+- License: MIT
 
 ## License
 

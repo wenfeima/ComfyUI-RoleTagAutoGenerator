@@ -1,8 +1,8 @@
-# ComfyUI-Z-Image-Prompt-Builder
+# 角色TAG自动生成器 (ComfyUI-RoleTagAutoGenerator)
 
 > [English](README.en.md) | 中文
 
-由 VividMuse 开发的 ComfyUI 中文写真提示词节点。通过写真预设、结构化下拉字段和可复现的随机组合，生成适用于 Z-Image 与 Z-Image-Turbo 的中文自然语言正向提示词。
+由 mawen 制作的 ComfyUI 角色TAG自动生成节点。按「分类→作品→角色」三级选择自动生成中文正向TAG，支持中英文切换、随机角色与变体、身份锁定、风格预设，以及人物/服装两级下拉自由换装。
 
 ## 功能
 

@@ -1,4 +1,4 @@
-"""ComfyUI-Z-Image-Prompt-Builder entry point."""
+"""角色TAG自动生成器 (ComfyUI-RoleTagAutoGenerator) entry point."""
 
 from .nodes import NODE_CLASS_MAPPINGS, NODE_DISPLAY_NAME_MAPPINGS
 

@@ -1,8 +1,8 @@
 [project]
-name = "ComfyUI-Z-Image-Prompt-Builder"
-version = "0.1.0"
-description = "A concise Chinese portrait prompt builder with deterministic random combinations and recommended canvas sizes for Z-Image in ComfyUI."
-authors = [{ name = "VividMuse" }]
+name = "ComfyUI-RoleTagAutoGenerator"
+version = "1.0.0"
+description = "角色TAG自动生成器：三级选择自动生成中文正向TAG，支持中英文切换、随机变体、身份锁定与风格预设。"
+authors = [{ name = "mawen" }]
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
@@ -14,13 +14,13 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/VividMuse-AGI/ComfyUI-Z-Image-Prompt-Builder"
-Documentation = "https://github.com/VividMuse-AGI/ComfyUI-Z-Image-Prompt-Builder#readme"
-"Bug Tracker" = "https://github.com/VividMuse-AGI/ComfyUI-Z-Image-Prompt-Builder/issues"
+Repository = "https://github.com/wenfeima/ComfyUI-Z-Image-Prompt-Builder2"
+Documentation = "https://github.com/wenfeima/ComfyUI-Z-Image-Prompt-Builder2#readme"
+"Bug Tracker" = "https://github.com/wenfeima/ComfyUI-Z-Image-Prompt-Builder2/issues"
 
 [tool.comfy]
-PublisherId = "VividMuse-AGI"
-DisplayName = "Z-Image 中文提示词生成器"
+PublisherId = "mawen"
+DisplayName = "角色TAG自动生成器"
 requires-comfyui = ">=0.31.1"
 
 [tool.ruff]

@@ -1,6 +1,6 @@
-# ComfyUI-Z-Image-Prompt-Builder
+# RoleTag Auto Generator (ComfyUI-RoleTagAutoGenerator)
 
-A Chinese portrait prompt builder node for ComfyUI by VividMuse. Generate natural-language Chinese positive prompts for Z-Image and Z-Image-Turbo through portrait presets, structured dropdown fields, and reproducible random combinations.
+A ComfyUI character-tag auto generator by mawen. Select Category -> Work -> Character to auto-build Chinese positive prompts, with CN/EN switching, random characters & variations, identity lock, style presets, and separate Person/Outfit dropdowns for free costume swapping.
 
 > English docs | [中文文档](README.md)
 

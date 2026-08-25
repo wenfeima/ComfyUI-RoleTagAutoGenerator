@@ -611,42 +611,42 @@ class CharacterTagBuilder:
         all_works = get_all_works()
         all_chars = get_all_characters()
         inputs = {
-            "category": (categories, {"default": categories[0] if categories else "游戏"}),
-            "work": (all_works, {"default": "原神"}),
-            "character": (["不使用"] + all_chars, {"default": "雷电将军", "tooltip": "人物选择：选中的角色输出其人物TAG（作品名+角色名+发型/瞳色/身材等）。选「不使用」则只输出服装段。"}),
-            "outfit": (["不使用", "跟随人物"] + get_all_outfits(), {"default": "跟随人物", "tooltip": "服装选择：跟随人物=用当前人物自己的服装；选其他角色的服装可实现换装（如给A人物配B角色的服装）；选「不使用」则只输出人物段。"}),
-            "density": (DENSITIES, {"default": "标准"}),
-            "random_mode": ("BOOLEAN", {"default": False, "label_on": "随机开启", "label_off": "随机关闭"}),
-            "language": (LANGUAGES, {"default": "中文", "tooltip": "输出语言：中文（默认）；英文（所有TAG转为英文，分类/作品/角色名保留中文）"}),
-            "seed": ("INT", {"default": 0, "min": 0, "max": 999999, "step": 1, "control_after_generate": True}),
-            "custom_data": ("STRING", {"default": "", "multiline": True, "dynamicPrompts": False, "tooltip": "自定义角色数据，JSON格式。填写后分类/作品/角色下拉框自动更新。格式：{\"分类名\":{\"作品名\":{\"角色名\":{\"特征\":[],\"服装\":[],\"场景\":[],\"比例\":\"2:3竖构图\"}}}}"}),
-            "lock_strength": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 1.5, "step": 0.1, "tooltip": "身份锁定权重：0=关闭；>0 时给作品名/角色名/发型瞳色等身份特征加权重，防止AI画歪脸（建议 1.1~1.3）"}),
-            "style_preset": (list(STYLE_PRESETS.keys()), {"default": "无", "tooltip": "追加艺术风格关键词到提示词末尾，配合画风控制"}),
-            "exclude_recent": ("INT", {"default": 5, "min": 0, "max": 50, "step": 1, "tooltip": "随机模式排除最近已生成的 N 个角色，避免短时间重复出同一个角色（0=不排除）"}),
+            "分类": (categories, {"default": categories[0] if categories else "游戏"}),
+            "作品": (all_works, {"default": "原神"}),
+            "人物选择": (["不使用"] + all_chars, {"default": "雷电将军", "tooltip": "人物选择：选中的角色输出其人物TAG（作品名+角色名+发型/瞳色/身材等）。选「不使用」则只输出服装段。"}),
+            "服装选择": (["不使用", "跟随人物"] + get_all_outfits(), {"default": "跟随人物", "tooltip": "服装选择：跟随人物=用当前人物自己的服装；选其他角色的服装可实现换装（如给A人物配B角色的服装）；选「不使用」则只输出人物段。"}),
+            "密度": (DENSITIES, {"default": "标准"}),
+            "随机模式": ("BOOLEAN", {"default": False, "label_on": "随机开启", "label_off": "随机关闭"}),
+            "语言": (LANGUAGES, {"default": "中文", "tooltip": "输出语言：中文（默认）；英文（所有TAG转为英文，分类/作品/角色名保留中文）"}),
+            "种子": ("INT", {"default": 0, "min": 0, "max": 999999, "step": 1, "control_after_generate": True}),
+            "自定义数据": ("STRING", {"default": "", "multiline": True, "dynamicPrompts": False, "tooltip": "自定义角色数据，JSON格式。填写后分类/作品/角色下拉框自动更新。格式：{\"分类名\":{\"作品名\":{\"角色名\":{\"特征\":[],\"服装\":[],\"场景\":[],\"比例\":\"2:3竖构图\"}}}}"}),
+            "身份锁定": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 1.5, "step": 0.1, "tooltip": "身份锁定权重：0=关闭；>0 时给作品名/角色名/发型瞳色等身份特征加权重，防止AI画歪脸（建议 1.1~1.3）"}),
+            "风格预设": (list(STYLE_PRESETS.keys()), {"default": "无", "tooltip": "追加艺术风格关键词到提示词末尾，配合画风控制"}),
+            "随机去重": ("INT", {"default": 5, "min": 0, "max": 50, "step": 1, "tooltip": "随机模式排除最近已生成的 N 个角色，避免短时间重复出同一个角色（0=不排除）"}),
         }
         optional = {
-            "free_prompt": ("STRING", {"default": "", "multiline": True, "dynamicPrompts": False, "tooltip": "追加到角色TAG末尾的自定义内容。"}),
+            "附加提示词": ("STRING", {"default": "", "multiline": True, "dynamicPrompts": False, "tooltip": "追加到角色TAG末尾的自定义内容。"}),
         }
         return {"required": inputs, "optional": optional}
 
-    def build_prompt(self, category, work, character, density, random_mode, language, seed, custom_data, lock_strength=0.0, style_preset="无", exclude_recent=5, free_prompt="", outfit="跟随人物"):
+    def build_prompt(self, 分类, 作品, 人物选择, 密度, 随机模式, 语言, 种子, 自定义数据, 身份锁定=0.0, 风格预设="无", 随机去重=5, 附加提示词="", 服装选择="跟随人物"):
         _check_reload()
-        db = merge_custom_data(custom_data)
-        if random_mode:
-            exclude = self._recent if exclude_recent > 0 else None
-            category, work, character = get_random_character(seed, db, exclude=exclude)
-            if exclude_recent > 0:
-                self._recent.append((category, work, character))
-                self._recent = self._recent[-exclude_recent:]
+        db = merge_custom_data(自定义数据)
+        if 随机模式:
+            exclude = self._recent if 随机去重 > 0 else None
+            分类, 作品, 人物选择 = get_random_character(种子, db, exclude=exclude)
+            if 随机去重 > 0:
+                self._recent.append((分类, 作品, 人物选择))
+                self._recent = self._recent[-随机去重:]
         # —— 人物段：作品名+角色名+1个女性+特征 ——
-        use_person = character != "不使用" and character != ""
-        data = db.get(category, {}).get(work, {}).get(character, {}) if use_person else {}
+        use_person = 人物选择 != "不使用" and 人物选择 != ""
+        data = db.get(分类, {}).get(作品, {}).get(人物选择, {}) if use_person else {}
         person_prompt = ""
         if use_person and data:
-            person_prompt = ", ".join([work, character, "1个女性"] + list(data.get("特征", [])))
+            person_prompt = ", ".join([作品, 人物选择, "1个女性"] + list(data.get("特征", [])))
         # —— 服装段：跟随人物 / 不使用 / 指定角色服装（换装）；场景随服装段，服装禁用时场景也不出 ——
-        outfit_tags = list(_resolve_outfit(outfit, data, db))
-        if density != "精简" and data and outfit != "不使用":
+        outfit_tags = list(_resolve_outfit(服装选择, data, db))
+        if 密度 != "精简" and data and 服装选择 != "不使用":
             outfit_tags += list(data.get("场景", []))
         outfit_prompt = ", ".join(t for t in outfit_tags if t)
         parts = [p for p in (person_prompt, outfit_prompt) if p]
@@ -655,21 +655,21 @@ class CharacterTagBuilder:
             prompt = "masterpiece, best quality"
         # —— 质量词 + seed 随机变体（沿用原逻辑） ——
         style_map = {"游戏": "真实风格"}
-        tail = [style_map.get(category, "高质量")]
-        if density == "详细":
+        tail = [style_map.get(分类, "高质量")]
+        if 密度 == "详细":
             tail.extend(["杰作", "最佳质量", "极致细节", "8K分辨率"])
-        elif density == "标准":
+        elif 密度 == "标准":
             tail.extend(["高质量", "细节丰富"])
         else:
             tail.append("高质量")
-        if seed is not None and _VARIATION["camera"]:
-            rng = random.Random((seed * 1000003) % (2 ** 31))
+        if 种子 is not None and _VARIATION["camera"]:
+            rng = random.Random((种子 * 1000003) % (2 ** 31))
             tail.append(rng.choice(_VARIATION["camera"]))
             if _VARIATION["lens"] and rng.random() < 0.8:
                 tail.append(rng.choice(_VARIATION["lens"]))
             if _VARIATION["light"] and rng.random() < 0.9:
                 tail.append(rng.choice(_VARIATION["light"]))
-            if density != "精简":
+            if 密度 != "精简":
                 scene_tags = "".join(data.get("场景", []))
                 space_scene = any(k in scene_tags for k in ("太空", "宇宙", "星辰", "星空", "星际", "外太空", "水下", "深海", "海底"))
                 if _VARIATION["time"] and rng.random() < 0.6 and not space_scene:
@@ -678,29 +678,29 @@ class CharacterTagBuilder:
                     tail.append(rng.choice(_VARIATION["weather"]))
         prompt = ", ".join([prompt] + tail)
         # —— 语言翻译 ——
-        if language == "英文":
+        if 语言 == "英文":
             prompt = translate_prompt(prompt)
         # —— 身份锁定（仅有人物段时生效，锁定作品/角色/特征） ——
-        if lock_strength and lock_strength > 0 and use_person:
-            prompt = _apply_identity_lock(prompt, data, lock_strength)
+        if 身份锁定 and 身份锁定 > 0 and use_person:
+            prompt = _apply_identity_lock(prompt, data, 身份锁定)
         # —— 风格预设 ——
-        if style_preset and style_preset != "无":
-            extra = STYLE_PRESETS.get(style_preset, [])
+        if 风格预设 and 风格预设 != "无":
+            extra = STYLE_PRESETS.get(风格预设, [])
             if extra:
-                if language == "英文":
+                if 语言 == "英文":
                     extra = [e.strip() for e in translate_prompt(", ".join(extra)).split(",")]
                 existing = set(prompt.split(", "))
                 new_extra = [e for e in extra if e not in existing]
                 if new_extra:
                     prompt = f"{prompt}, " + ", ".join(new_extra) if prompt else ", ".join(new_extra)
-        if free_prompt:
-            prompt = f"{prompt}, {free_prompt.strip()}" if prompt else free_prompt.strip()
+        if 附加提示词:
+            prompt = f"{prompt}, {附加提示词.strip()}" if prompt else 附加提示词.strip()
         # —— 输出 ——
         aspect = data.get("比例", "2:3竖构图")
         if aspect not in ASPECT_RESOLUTIONS:
             aspect = "2:3竖构图"
         width, height = ASPECT_RESOLUTIONS[aspect]
-        selected = f"{category} / {work} / {character}" if use_person else f"{category} / {work} / 仅服装"
+        selected = f"{分类} / {作品} / {人物选择}" if use_person else f"{分类} / {作品} / 仅服装"
         return (prompt, width, height, selected)
 
 
